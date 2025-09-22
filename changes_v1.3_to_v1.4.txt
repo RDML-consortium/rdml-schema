@@ -13,16 +13,16 @@ Changes on the RDML XML structures:
 
 - dyeType
 
-    dNTPs: New optional element
-      The micromolar (uMol/l) concentration of each dNTP. If concentrations differ,
-      provide the concentration of the lowest dNTP. Usually each dNTP is in 200
-      micromolar (uMol/l) concentration. If no value is provided, 200 is used Abslute
-      default value.
+    nCopyFact: New optional element
+      The nCopyFact is used in the calculation of Ncopy. Different reaction mixes
+      may require a slightly different factor. If no value is provided, for probes
+      0.10, for SYBR green 1.5 (using different calculation including amplicon 
+      length) and for Eva Green 0.04 is used.
 
     dyeConc: New optional element
       The nanomolar (nMol/l) concentration of the dye. For example, SYBR-Green is
-      used at 98.0 nanomolar (nMol/l) concentration. If no value is provided,
-      98.0 is used as default value.
+      used at 400.0 nanomolar (nMol/l) concentration. If no value is provided,
+      400.0 is used as default value.
 
 - oligoType
 
