@@ -6,11 +6,25 @@ compatible compression into an archive. The archive can have any name,
 but instead of having the extension .zip it should have the extension
 .rdml (preferably) or .rdm.
 
+Archives ending in .rdml or .rdm must contain exactly one file
+rdml_data.xml in the root of the archive. The files must be stored
+uncompressed or compressed with deflate and must not be encrypted.
+The archive may further contain files with third party information,
+their names must start with the company name. Software must ignore
+files it does not know.
+
 Software should be able to read compressed .rdml or .rdm files as well
 as uncompressed .xml files.
 
-The XML file should be encoded in UTF-8, \n should be used as newline 
-character and a point "." as decimal separator.
+The XML file must be encoded in UTF-8 and must not contain a document
+type declaration (DOCTYPE). \n should be used as newline character and
+a point "." as decimal separator.
+
+All elements belong to the XML namespace http://www.rdml.org. It should
+be declared once as default namespace at the root element:
+  <rdml version="1.2" xmlns="http://www.rdml.org">
+The elements should be written without prefix. Software must also read
+files which use a prefix like rdml:.
 
 XML is used to be human readable. All id strings in the file should 
 be unique short names as provided by the user. Do not use random 

@@ -19,9 +19,9 @@ The master elements are:
 - thermal cycling conditions (description of the cycling conditions)
 - experiment (a collection of several qPCR runs)
 
-Each master element has an unique id attribute, by which it can be referenced by 
+Each master element has a unique id attribute, by which it can be referenced by 
 other elements of the file. This allows to describe the samples and targets only 
-once in the file and then reference the reactions in a qPCR plate to these 
+once in the file and then reference the reactions in a qPCR plate to this 
 information using the respective ids. We suppose that a laboratory will research 
 only some targets and therefore will be able to provide this information once. The 
 software should allow to extract all the master elements (except the experiment 
@@ -40,55 +40,43 @@ The concept of a target is the solution added to the sample to form the qPCR
 reaction mix. Targets need to refer to dyes and same targets using different dyes 
 would be considered different and require different target ids.
 
-Thermal cycling conditions allow to describe the steps a themocycler goes through 
+Thermal cycling conditions allow to describe the steps a thermocycler goes through 
 to amplify the DNA. It is a very flexible way to model all programs. It can also 
 be used to describe a regular PCR or a cDNA program.
 
-The experiment contains the data collected during an qPCR run. It can contain a 
+The experiment contains the data collected during a qPCR run. It can contain a 
 number of runs and each run will have several qPCR reactions. Each reaction is made 
 using one sample (which is referred to by its id) and several data elements, one for 
 each target (also referred by its id). Also a reaction can have several data 
 elements, this would be only more than one on multiplex machines recording in one 
 run several colors / targets at once. If the reactions are on different plates the 
-data should be stored as separate runs. The data elements should contain the recorded 
-fluorescence values. The fluorescence data should include all corrections until the 
-baseline correction, which should not be included (to allow reevaluation of the 
-data). That requires that for example correction for empty wells and corrections for 
-the loading (as for example ROX) are calculated into this values according to the 
-qPCR machine producers algorithm (which is trusted to be good, because errors it 
-creates can not be fixed by reevaluating the RDML file). Here the RDML file focuses 
-to contain data which are comparable instead of matching machine specific correction 
-approaches and storing all necessary data.  
+data should be stored as separate runs. The data elements should contain the 
+fluorescence values as initially measured by the machine. They should only be 
+corrected for so-called machine background, not normalized to a passive reference 
+dye like ROX. The fluorescence values must not be baseline corrected (to allow 
+reevaluation of the data) and should not have negative values.  
 
 The documentation elements are the multi-purpose documentation system in an RDML 
-file. Its basically a text which has an unique id. What makes it so versatile is 
-that from many places in the RDML file a reference can be made to this ids, 
+file. It is basically a text which has a unique id. What makes it so versatile is 
+that from many places in the RDML file a reference can be made to these ids, 
 allowing to document almost everything. If for example some samples were treated 
-differently, the difference can be described in an documentation element and in the 
+differently, the difference can be described in a documentation element and in the 
 samples the id of this element is referred. If other samples thawed by accident, 
-a documentation element can be linked to this samples. Each sample can have an 
+a documentation element can be linked to these samples. Each sample can have an 
 unlimited amount of these elements and because they are referenced by id, even a 
-long description which is used for all samples does not make the file over 
-proportionally big. The use of documentation elements is not only limited to 
-samples, it can be used at many places in an RDML file. Some elements have also 
+long description which is used for all samples does not make the file disproportionately 
+big. The use of documentation elements is not only limited to 
+samples, it can be used at many places in an RDML file. Some elements also have 
 description strings. These strings are unique to the element and should be used if 
 the description is only required to a few elements.
 
-Please be aware that the strings in an RDML file should be in the unicode format 
-utf-8.
+Please be aware that the strings in an RDML file must be in the unicode format 
+utf-8. All elements belong to the XML namespace http://www.rdml.org (see
+file_format_notes_v1_4_0_CR.txt).
 
 RDML File Compression and File extensions
-The xml file containing the RDML compliant data should be stored in a file named 
-rdml_data.xml. This file should be compressed using pkzip compatible compression 
-into an archive. The archive can have any name, but instead of having the extension 
-.zip it should have the extension .rdml (preferably) or .rdm.
-
-Archives ending in .rdml or .rdm must contain the file rdml_data.xml.
-
-Software should be able to read compressed .rdml or .rdm files as well
-as uncompressed .xml files.
-
-If third party information needs to be stored in the RDML file, it may be added in a 
-machine specific format to the archive. We request that the used file name starts 
-with the company name.
+RDML files are zip archives with the extension .rdml (preferably) or .rdm. They 
+contain the XML data in the file rdml_data.xml. The rules for the content of the 
+archive, the compression and the encoding are given in the file format notes of the 
+version, for the current version in file_format_notes_v1_4_0_CR.txt.
  

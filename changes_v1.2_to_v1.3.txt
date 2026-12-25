@@ -1,6 +1,6 @@
 Changes between RDML v1.2 to v 1.3
 
-Digital PCR measure a high number of partitions. To not overload 
+Digital PCR measures a high number of partitions. To not overload 
 the XML file with this data, separate table files are used that 
 are stored in a partitions folder within the RDML zip file. The 
 counts of the partitions must be stored in the XML file within
@@ -34,7 +34,7 @@ Changes on the RDML XML structures:
 
     partitions: The new element can occur 0 to one times.
       Reactions split up in partitions as in digital PCR must 
-      report data using this elements.
+      report data using this element.
 
       
 - partitionsType
@@ -44,11 +44,10 @@ Changes on the RDML XML structures:
       in nanoliter (nl).
 
     endPtTable: New optional element
-      This element contains the filename string. See fist section.
+      This element contains the filename string. See first section.
 
-    data (partitionDataType): The element can occur 1 to unlimited times.
-      As data can also be in the partitions element, there can be
-      RDML files without data elements.
+    data (partitionDataType): The element must occur 1 to unlimited times,
+      one element for each target measured in the partitions.
 
 
 - partitionDataType
@@ -59,12 +58,12 @@ Changes on the RDML XML structures:
     excluded: New optional element
       If present, the data element should be excluded. It should contain a
       string explaining the reason for exclusion. Several reasons for
-      exclusion should be seperated by semicolons ";".
+      exclusion should be separated by semicolons ";".
 
     note: New optional element
       A note string similar to "excluded". It may contain a string with notes
       to the data element which do not lead to exclusion of the entry.
-      Several notes should be seperated by semicolons ";".
+      Several notes should be separated by semicolons ";".
 
     pos: New element
       Positive partitions - The number of positive partitions.
@@ -84,26 +83,26 @@ Changes on the RDML XML structures:
 
 - dataType
 
-    ampEffMet: New element
+    ampEffMet: New optional element
       Amplification efficiency method as free text.
 
-    N0: New element
+    N0: New optional element
       Pronounced N-zero. Target quantity or starting concentration per
       reaction, expressed in calculated arbitrary fluorescence units.
-      Negative values are used to express following conditions:
-      Not Available: -1.0
+      Not Available: -1.0 or element absent
 
-    ampEff: New element
-      Amplification efficiency should as the fold-increase of DNA per
+    ampEff: New optional element
+      Amplification efficiency should be given as the fold-increase of DNA per
       cycle (the base of the exponential function), for example 1.95
       for 95% efficiency.
-      If absent, the ideal efficiency of 2.0 should be used for
-      calculations.
+      If the element is absent or -1.0 (Not Available), the ideal
+      efficiency of 2.0 should be used for calculations.
 
-    ampEffSE: New element
+    ampEffSE: New optional element
       The standard error of the value provided in "ampEff" should be given.
+      Not Available: -1.0 or element absent
 
-    corrF: New element
+    corrF: New optional element
       The correction factor indicating the fraction of the expected
       product in all products. A factor of 0.25 indicates that the
       expected product contributes only a quarter to the observed
@@ -112,34 +111,33 @@ Changes on the RDML XML structures:
       If absent, the ideal correction factor of 1.0 should be used
       for calculations.
 
-    corrP: New element
+    corrP: New optional element
       The correction factor to correct for inter run differences
       within this experiment.
       corrN0 = (N0 * corrF) / corrP
       If absent, the ideal correction factor of 1.0 should be used
       for calculations.
-      Negative values are used to express following conditions:
-      Not Available: -1.0
+      Not Available: -1.0, then corrN0 and corrCq are not available, too.
 
-    corrCq: New element
+    corrCq: New optional element
       Corrected quantification cycle - The corrected calculated fractional
       PCR cycle used for downstream quantification.
-      Negative values are used to express following conditions:
-      Not Available: -1.0
+      Not Available: -1.0 or element absent
 
-    meltTemp: New element
+    meltTemp: New optional element
       The melting temperature in degrees Celsius of the amplified amplicon.
 
-    note: New element
+    note: New optional element
       A note string similar to "excl". It may contain a string with notes
       to the data element which do not lead to exclusion of the entry.
-      Several notes should be seperated by semicolons ";".
+      Several notes should be separated by semicolons ";".
 
 
 - targetType
 
     meltingTemperature: New optional element
-      The melting temperature in degrees Celsius of the amplified amplicon.
+      The expected melting temperature in degrees Celsius of the amplified
+      amplicon.
 
 - dyeType
 
@@ -157,20 +155,30 @@ Changes on the RDML XML structures:
 
     type: Uses new element sampleTargetType and can occur 0 to unlimited times.
       The same sample could have the sampleTypeType pos for one target and ntp
-      for a different target. Therefor several entries are allowed and can be
+      for a different target. Therefore several entries are allowed and can be
       linked to a target. If no target is given, only one entry should be
       present valid for all targets in this run.
       If the element type is absent, the sample type is "unkn" (default value).
 
-    quantity: The element can occur 1 to unlimited times. It can have the target
-      as attribute targetId.
+    quantity: The element can now occur 0 to unlimited times. It can have the
+      target as attribute targetId.
       The same sample could have the quantityType 1000 copies per microliter for one
       target or 1 fold for all targets. Optical calibrators work independent of
-      targets. Therefor several entries with or without target are allowed and can be
+      targets. Therefore several entries with or without target are allowed and can be
       linked to a target.
 
 -----------------------------------------------------------------------------
 Clarifications of existing elements without functional changes:
+
+- sampleType
+
+    interRunCalibrator, calibratorSample: The terms are explained.
+
+- targetType
+
+    amplificationEfficiency, amplificationEfficiencySE: Since v1.3 these are the
+      expected values of the target, measured values belong to ampEff and
+      ampEffSE.
 
 
       

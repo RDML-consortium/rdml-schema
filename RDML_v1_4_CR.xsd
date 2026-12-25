@@ -61,7 +61,7 @@
      <xs:element name="dnaseTreatment" type="xs:boolean" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           True if RNA was DNAse treated prior cDNA synthesis.
+           True if RNA was DNase treated prior to cDNA synthesis.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -127,8 +127,7 @@
          <xs:documentation>
            Quantification cycle - The calculated fractional PCR cycle used 
            for downstream quantification.
-           Negative values are used to express following conditions:
-           Not Available: -1.0
+           Not Available: -1.0 or element absent
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -137,23 +136,31 @@
          <xs:documentation>
            Pronounced N-zero. Target quantity or starting concentration per
            reaction, expressed in calculated arbitrary fluorescence units.
-           Negative values are used to express following conditions:
-           Not Available: -1.0
+           Not Available: -1.0 or element absent
          </xs:documentation>
        </xs:annotation>
      </xs:element>
      <xs:element name="Ncopy" type="xs:float" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Abslute number of copies in a reaction.
-           Not Available: -1.0
+           Absolute number of target copies in the reaction at the start of the PCR. One
+           copy is one double stranded molecule or one single strand, see doubleStranded.
+           For non-saturating DNA binding dyes:
+             Ncopy = (nCopyFact * dyeConc * vol * NA) /
+                     (1e15 * amplicon length * ampEff ^ cq)
+           For all others, with the lower oligoConc of both primers:
+             Ncopy = (nCopyFact * oligoConc * vol * NA) / (1e15 * ampEff ^ cq)
+           NA is 6.02214076e23, cq has to be the second derivative maximum. For single
+           stranded samples the result is doubled.
+           See doi:10.3390/ijms27062717
+           Not Available: -1.0 or element absent
          </xs:documentation>
        </xs:annotation>
      </xs:element>
      <xs:element name="ampEffMet" type="xs:string" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Amplification efficiency method is a given as free text.
+           Amplification efficiency method given as free text.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -163,8 +170,8 @@
            Amplification efficiency should be given as the fold-increase
            of DNA per cycle (the base of the exponential function),
            for example 1.95 for 95% efficiency.
-           If absent, the ideal efficiency of 2.0 should be used for
-           calculations.
+           If the element is absent or -1.0 (Not Available), the ideal
+           efficiency of 2.0 should be used for calculations.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -173,6 +180,7 @@
          <xs:documentation>
            The standard error of the value provided in "ampEff"
            should be given.
+           Not Available: -1.0 or element absent
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -184,6 +192,7 @@
            expected product contributes only a quarter to the observed
            results.
            corrN0 = (N0 * corrF) / corrP
+           corrNcopy = (Ncopy * corrF) / corrP
            If absent, the ideal correction factor of 1.0 should be used
            for calculations.
          </xs:documentation>
@@ -195,10 +204,11 @@
            The correction factor to correct for inter run differences
            within this experiment.
            corrN0 = (N0 * corrF) / corrP
+           corrNcopy = (Ncopy * corrF) / corrP
            If absent, the ideal correction factor of 1.0 should be used
            for calculations.
-           Negative values are used to express following conditions:
-           Not Available: -1.0
+           Not Available: -1.0, then corrN0, corrNcopy and corrCq are not
+           available, too.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -207,8 +217,7 @@
          <xs:documentation>
            Corrected quantification cycle - The corrected calculated fractional
            PCR cycle used for downstream quantification.
-           Negative values are used to express following conditions:
-           Not Available: -1.0
+           Not Available: -1.0 or element absent
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -226,7 +235,7 @@
            this element to false if this entry is valid, leave the entire 
            element out instead. 
            It may contain a string with reason for exclusion. Several reasons 
-           for exclusion should be seperated by semicolons ";".
+           for exclusion should be separated by semicolons ";".
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -236,8 +245,8 @@
            Note - Do not set this element to false if this element is not needed,
            leave the entire element out instead.
            It may contain a string with notes to the data element which do not
-           lead to exclusion of the entry. Several reasons for exclusion should
-           be seperated by semicolons ";".
+           lead to exclusion of the entry. Several notes should be separated by
+           semicolons ";".
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -284,6 +293,7 @@
        <xs:annotation>
          <xs:documentation>
            Quantification fluorescence - The fluorescence value corresponding to the threshold line.
+           Not Available: -1.0 or element absent
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -313,7 +323,7 @@
      <xs:element name="cyc" type="xs:float">
        <xs:annotation>
          <xs:documentation>
-           Cycle - The PCR cycle at which data point was collected.
+           Cycle - The PCR cycle at which the data point was collected.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -327,8 +337,10 @@
      <xs:element name="fluor" type="xs:float">
        <xs:annotation>
          <xs:documentation>
-           Fluorescence - The fluorescence intensity measured without any correction.
-           The fluorescence intensity must not be baseline corrected.
+           Fluorescence - The fluorescence intensity as initially measured by the machine.
+           It should only be corrected for so-called machine background, not normalized to
+           a passive reference dye like ROX. The fluorescence intensity must not be
+           baseline corrected and should not have negative values.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -352,8 +364,10 @@
      <xs:element name="fluor" type="xs:float">
        <xs:annotation>
          <xs:documentation>
-           Fluorescence - The fluorescence intensity measured without any correction.
-           The fluorescence intensity must not be baseline corrected.
+           Fluorescence - The fluorescence intensity as initially measured by the machine.
+           It should only be corrected for so-called machine background, not normalized to
+           a passive reference dye like ROX. The fluorescence intensity must not be
+           baseline corrected and should not have negative values.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -397,17 +411,20 @@
        <xs:annotation>
          <xs:documentation>
            The nCopyFact is used in the calculation of Ncopy. Different reaction mixes
-           may require a slightly different factor. If no value is provided, for probes
-           0.10, for SYBR green 1.5 (using different calculation including amplicon 
-           length) and for Eva Green 0.04 is used.
+           may require a slightly different factor. If no value is provided, the
+           default value depends on dyeChemistry:
+             non-saturating DNA binding dye   1.5
+             saturating DNA binding dye       0.04
+             all probes and labelled primers  0.10
+           If dyeChemistry is absent, non-saturating DNA binding dye is assumed.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
      <xs:element name="dyeConc" type="xs:float" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The nanomolar (nMol/l) concentration of the dye. For example, SYBR-Green is
-           used at 400.0 nanomolar (nMol/l) concentration. If no value is provided,
+           The nanomolar (nmol/l) concentration of the dye. For example, SYBR-Green is
+           used at 400.0 nanomolar (nmol/l) concentration. If no value is provided,
            400.0 is used as default value.
          </xs:documentation>
        </xs:annotation>
@@ -515,7 +532,7 @@
        <xs:annotation>
          <xs:documentation>
            The change of the duration from one cycle to the next:
-           actual duration = duration + (durationChange * cycle couter)
+           actual duration = duration + (durationChange * cycle counter)
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -544,7 +561,7 @@
  <xs:simpleType name="idType">
    <xs:annotation>
      <xs:documentation>
-       A ID must be at least one character and unique. The id should be 
+       An ID must be at least one character and unique. The id should be 
        a human readable short name as it was provided by the user.
      </xs:documentation>
    </xs:annotation>
@@ -593,12 +610,12 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="repeat" type="xs:positiveInteger">
+     <xs:element name="repeat" type="xs:nonNegativeInteger">
        <xs:annotation>
          <xs:documentation>
-           Determines how often the loop is repeated. The first run through the loop is 
-           counted as 0, the last loop is "repeat" - 1. The loop is run 
-           through exactly "repeat" times.
+           Determines how often the steps are repeated after the first run. It is one less
+           than the number of cycles: for a PCR with 40 cycles "repeat" is 39. The first
+           run is counted as 0, the last run as "repeat".
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -641,8 +658,8 @@
      <xs:element name="oligoConc" type="xs:float" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The nanomolar (nMol/l) concentration of the oligo. Usually each oligo
-           is used in 10-1000 nanomolar (nMol/l) concentrations. If no value is
+           The nanomolar (nmol/l) concentration of the oligo. Usually each oligo
+           is used in 10-1000 nanomolar (nmol/l) concentrations. If no value is
            provided, 250 is used as default value.
          </xs:documentation>
        </xs:annotation>
@@ -669,14 +686,14 @@
        <xs:annotation>
          <xs:documentation>
            End point data table - If present, this entry should contain the 
-	   filename of the comma seperated file conaining the raw data. The 
+	   filename of the tab separated file containing the raw data. The 
 	   file must be stored within the RDML zip file in the folder 
 	   partitions. The counts of the partitions must be stored in 
-	   coressponding data elements.
+	   corresponding data elements.
 
 	   The file must use tabs (\t) as column separators and dots (.) 
-	   as decimal seperators. A line must contain the data of one 
-	   partion. For each fluoescence two colums are created. One with
+	   as decimal separators. A line must contain the data of one 
+	   partition. For each fluorescence two columns are created. One with
 	   the endpoint fluorescence value and a second with its score. The
 	   score can be:
 	   u - undefined or not yet scored
@@ -696,7 +713,7 @@
      <xs:element name="data" type="rdml:partitionDataType" maxOccurs="unbounded">
        <xs:annotation>
          <xs:documentation>
-           Reactions split up in partitions as in digital PCR must report data using this elements.
+           Reactions split up in partitions as in digital PCR must report data using this element.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -725,7 +742,7 @@
            element out instead.
            This element is equivalent to the excl element in dataType.
            It may contain a string with reason for exclusion. Several reasons
-           for exclusion should be seperated by semicolons ";".
+           for exclusion should be separated by semicolons ";".
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -735,8 +752,8 @@
            Note - Do not set this element to false if this element is not needed,
            leave the entire element out instead.
            It may contain a string with notes to the data element which do not
-           lead to exclusion of the entry. Several reasons for exclusion should
-           be seperated by semicolons ";".
+           lead to exclusion of the entry. Several notes should be separated by
+           semicolons ";".
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -867,11 +884,12 @@
  <xs:simpleType name="quantityUnitType">
    <xs:annotation>
      <xs:documentation>
-       The unit the quantity
+       The unit of the quantity. All concentrations refer to the final reaction mix,
+       not to the sample solution added to it.
        cop   - copies per microliter  
        fold  - fold change  
        dil   - dilution (10 would mean 1:10 dilution)  
-       nMol  - nanomol per microliter 
+       nMol  - nanomol per liter (nanomolar, nmol/l)
        ng    - nanogram per microliter 
        other - other unit (must be linear, no exponents or logarithms allowed) 
      </xs:documentation>
@@ -925,7 +943,8 @@
      <xs:element name="vol" type="xs:float" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The volume of the reaction in microliter.
+           The volume of the reaction in microliter. If no value is provided, 20 is used
+           as default value for formats with up to 12 columns and 10 for all others.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -933,7 +952,7 @@
        <xs:unique name="adpCycUnique">
          <xs:annotation>
            <xs:documentation>
-             The cycle (cyc) within the amplification curve datapoints) (adp) must be unique.
+             The cycle (cyc) within the amplification curve datapoints (adp) must be unique.
            </xs:documentation>
          </xs:annotation>
          <xs:selector xpath="./rdml:adp" />
@@ -952,7 +971,7 @@
      <xs:element name="partitions" type="rdml:partitionsType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Reactions split up in partitions as in digital PCR must report data using this elements.
+           Reactions split up in partitions as in digital PCR must report data using this element.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -960,7 +979,11 @@
    <xs:attribute name="id" type="xs:positiveInteger" use="required">
      <xs:annotation>
        <xs:documentation>
-         The ID of this reaction
+         The ID of this reaction. Reactions are numbered by position, row by row
+         and from left to right: id = (row - 1) * columns + column, with row and
+         column starting at 1 and columns as given in pcrFormat. The id must not
+         be higher than rows * columns. In the free format (rows = -1) the ids can
+         be assigned freely.
 		 
 		 Schemas :
 		    - rotor : assign IDs according to the position of the sample on the rotor (1 for the 1st sample, 2 for the 2nd, ...)
@@ -972,7 +995,7 @@
                   ___________________________________________________
                 A |   1   2   3   4   5   6   7   8   9  10  11  12
                 B |  13  14  15  16  17  18  19  20  21  22  23  24
-                C |  25  26  27  28  28  30  31  32  33  34  35  36
+                C |  25  26  27  28  29  30  31  32  33  34  35  36
                 D | ...
 				
 			
@@ -980,26 +1003,26 @@
                   ___________________________________________________
                 1 |   1   2   3   4   5   6   7   8   9  10  11  12
                 2 |  13  14  15  16  17  18  19  20  21  22  23  24
-                3 |  25  26  27  28  28  30  31  32  33  34  35  36
+                3 |  25  26  27  28  29  30  31  32  33  34  35  36
                 4 | ...
 
 
 			- multi-array plate (BioTrove) : the IDs are assigned in a row-first/column-second manner, ignoring the organisation 
                 of sub-arrays. For each row, the samples are numbered according to the increasing column number. At the end of a row, the 
-                the next row. An example for this type of plate can be found below :
+                numbering starts at the first column of the next row. An example for the 3072-well array (32 rows, 96 columns)
+                can be found below :
 			
-                                1         |         2        |        3         |  ...
-                   --------------------------------------------------------------------	   
-                   |   |   1   2   3   4  |   5   6   7   8  |   9  10  11  12  |  ...
-                   ____________________________________________________________________
-                   | a |   1   2   3   4  |   5   6   7   8  |   9  10  11  12  |  ...
-                 A | b |  49  50  51  52  |  53  54  55  56  |  57  58  59  60  |  ...
-                   | c |  97  98  99 100  | 101 102 103 104  | 105 106 107 108  |  ...
-                   | d | 145 146 147 148  | 149 150 151 152  | 153 154 155 156  |  ...
-                   --------------------------------------------------------------------
-                   | a | 193 194 195 196  | 197 198 199 200  | 201 202 203 204  |  ...
-                 B | b | 241 242 243 244  | 245 246 247 248  | 249 250 251 252  |  ...
-                   | c |  ...             |  ...             |  ...             |  ...
+                                        1                |                 2                |  ...
+                   -------------------------------------------------------------------------------
+                   |   |   1   2   3   4   5   6   7   8 |   1   2   3   4   5   6   7   8 |  ...
+                   _______________________________________________________________________________
+                   | a |   1   2   3   4   5   6   7   8 |   9  10  11  12  13  14  15  16 |  ...
+                 A | b |  97  98  99 100 101 102 103 104 | 105 106 107 108 109 110 111 112 |  ...
+                   |...|  ...                            |  ...                            |  ...
+                   | h | 673 674 675 676 677 678 679 680 | 681 682 683 684 685 686 687 688 |  ...
+                   -------------------------------------------------------------------------------
+                   | a | 769 770 771 772 773 774 775 776 | 777 778 779 780 781 782 783 784 |  ...
+                 B |...|  ...                            |  ...                            |  ...
 				
        </xs:documentation>
      </xs:annotation>
@@ -1020,7 +1043,7 @@
      <xs:element name="instrument" type="xs:string" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Description of the instrument used to aquire the data.
+           Description of the instrument used to acquire the data.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1048,7 +1071,7 @@
      <xs:element name="thermalCyclingConditions" type="rdml:idReferencesType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The program used to aquire the data.
+           The program used to acquire the data.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1056,7 +1079,7 @@
      <xs:element name="runDate" type="xs:dateTime" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Date and time stamp when the data was aquired.
+           Date and time stamp when the data was acquired.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1064,10 +1087,19 @@
        <xs:unique name="dataTarID">
          <xs:annotation>
            <xs:documentation>
-             The target ID (tar->@id) within the data element must be unique.
+             The target ID (tar->@id) must be unique within the data elements of a react.
            </xs:documentation>
          </xs:annotation>
          <xs:selector xpath="./rdml:data/rdml:tar" />
+         <xs:field xpath="@id" />
+       </xs:unique>
+       <xs:unique name="partitionsDataTarID">
+         <xs:annotation>
+           <xs:documentation>
+             The target ID (tar->@id) must be unique within the partitions data elements of a react.
+           </xs:documentation>
+         </xs:annotation>
+         <xs:selector xpath="./rdml:partitions/rdml:data/rdml:tar" />
          <xs:field xpath="@id" />
        </xs:unique>
      </xs:element>
@@ -1079,7 +1111,7 @@
    <xs:annotation>
      <xs:documentation>
        The same sample could have the sampleTypeType pos for one target and ntp
-       for a different target. Therefor several entries are allowed and can be
+       for a different target. Therefore several entries are allowed and can be
        linked to a target. If no target is given, only one entry should be
        present valid for all targets in this run.
      </xs:documentation>
@@ -1096,11 +1128,11 @@
      <xs:documentation>
        A sample is a defined template solution. Dilutions of the same 
        material differ in concentration and are considered different samples.
-       A technical replicate samples should contain the same name (reactions 
-       are performed on the same material), and biological replicates should 
-       contain different names (the nucleic acids derived from the different 
-       biological replicates are not the same). Serial dilutions in a standard
-       curve must have a different name.
+       Technical replicates must have the same sample id and the same target id
+       (the reactions are performed on the same material), biological replicates
+       must have different sample ids (the nucleic acids derived from the
+       different biological replicates are not the same). Serial dilutions in a
+       standard curve must have different sample ids.
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -1118,7 +1150,7 @@
      <xs:element name="interRunCalibrator" type="xs:boolean" default="false" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           True if this sample is used as inter run calibrator. A inter run calibrator is
+           True if this sample is used as inter run calibrator. An inter-run calibrator is
            an identical sample measured in different runs, in order to detect and correct
            inter-run differences.
          </xs:documentation>
@@ -1127,9 +1159,9 @@
      <xs:element name="doubleStranded" type="xs:boolean" default="false" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           True if the nucleotides in this sample are at the start of the reaction double
+           True if the nucleic acids in this sample are at the start of the reaction double
            stranded like genomic DNA, plasmids or restriction fragments. If the element
-           is missing or false, the nucleotides are single standed like cDNA or oligos.
+           is missing or false, the nucleic acids are single stranded like cDNA or oligos.
            The default value is false meaning single stranded like cDNA.
          </xs:documentation>
        </xs:annotation>
@@ -1142,11 +1174,11 @@
            unknown samples in absolute quantification assays.  
            Only the use of true numbers is valid like 1, 10, 100, 1000 or 1, 0.1, 0.01, 
            0.001. The use of exponents is not valid like 1, 2, 3, 4 or -1, -2, -3, -4 
-           because it will not be interpreted as 10E1, 10E2, 10E3, 10E4 or 10E-1, 10E-2, 
-           10E-3, 10E-4.
+           because it will not be interpreted as 1E1, 1E2, 1E3, 1E4 or 1E-1, 1E-2, 
+           1E-3, 1E-4.
            The same sample could have the quantityType 1000 copies per microliter for one
            target or 1 fold for all targets. Optical calibrators work independent of
-           targets. Therefor several entries with or without target are allowed and can be
+           targets. Therefore several entries with or without target are allowed and can be
            linked to a target.
          </xs:documentation>
        </xs:annotation>
@@ -1192,7 +1224,7 @@
 
  <xs:simpleType name="sequenceType">
    <xs:restriction base="xs:string">
-     <xs:pattern value="([a|c|g|t|r|y|s|w|k|m|b|d|h|v|n|A|C|G|T|R|Y|S|W|K|M|B|D|H|V|N]+)">
+     <xs:pattern value="[acgturyswkmbdhvnACGTURYSWKMBDHVN]+">
        <xs:annotation>
          <xs:documentation>
            All the IUPAC codes :
@@ -1274,6 +1306,7 @@
            The expected amplification efficiency should be given as the
            fold-increase of DNA per cycle (the base of the exponential
            function), for example 1.95 for 95% efficiency.
+           Not Available: -1.0 or element absent
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1282,6 +1315,7 @@
          <xs:documentation>
            The expected standard error of the value provided in
            "amplificationEfficiency" should be given.
+           Not Available: -1.0 or element absent
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1295,7 +1329,7 @@
      <xs:element name="detectionLimit" type="xs:float" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The detection limit is given in copies per microliter.
+           The detection limit is given in copies per microliter of the final reaction mix.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1397,7 +1431,7 @@
  <xs:complexType name="thermalCyclingConditionsType">
    <xs:annotation>
      <xs:documentation>
-       A cycling program for PCR or to amplify cDNA.
+       A cycling program for PCR or cDNA synthesis.
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -1493,7 +1527,7 @@
          <xs:unique name="targetXRefId">
            <xs:annotation>
              <xs:documentation>
-               xRefs within the sample types must be unique.
+               xRefs within the target types must be unique.
              </xs:documentation>
            </xs:annotation>
            <xs:selector xpath="./rdml:xRef" />
@@ -1520,6 +1554,15 @@
            <xs:selector xpath="./rdml:step" />
            <xs:field xpath="rdml:nr" />
          </xs:unique>
+         <xs:keyref name="loopGotoKeyRef" refer="rdml:thermalUniId">
+           <xs:annotation>
+             <xs:documentation>
+               goto within a loop must refer to an existing step nr.
+             </xs:documentation>
+           </xs:annotation>
+           <xs:selector xpath="./rdml:step/rdml:loop" />
+           <xs:field xpath="rdml:goto" />
+         </xs:keyref>
          <xs:unique name="thermalCyclingConditionsDocumentationId">
            <xs:annotation>
              <xs:documentation>

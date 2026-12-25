@@ -6,7 +6,7 @@ Changes between RDML v1.0 to v 1.1
     should be given in the result section which will be implemented in a future 
     version. 
     
-    If a cq-value is not available, the cq value must be set to -1.0.
+    If a cq-value is not available, the element must be left out or set to -1.0.
     
 - dyeType
     
@@ -16,9 +16,9 @@ Changes between RDML v1.0 to v 1.1
     
 - pcrFormatType
     
-    The pcrTormatType was redesigned. In v1.0 every new plate setup required an 
-    update of the schema. In v1.1 the plate setup is defined by providing columns 
-    and rows in combination with a numbering schema for the wells (left to right, 
+    The pcrFormatType was redesigned. In v1.0 every new plate setup required an 
+    update of the schema. In v1.1 the plate setup is defined by providing columns, 
+    rows and their labels (columnLabel, rowLabel) in combination with a numbering schema for the wells (left to right, 
     rows first). The wells are numbered by position and not by use, the 
     letter+number id is dropped.
     
@@ -28,7 +28,7 @@ Changes between RDML v1.0 to v 1.1
     
 - reactType
     
-    The id format was changed to int. All reactions should be numbered by position 
+    The id format was changed to positive integer. All reactions should be numbered by position 
     as described (left to right, rows first). The wells are numbered by position and 
     not by use, the letter+number id is dropped.
     
@@ -53,8 +53,8 @@ Changes between RDML v1.0 to v 1.1
 - thirdPartyExtensionsType
     
     The element allowing third party extensions was removed. The extensions should 
-    be provided as seperate files and included into the RDML archive before 
-    compression. See Introduction_to_RDML.txt for details.
+    be provided as separate files and included into the RDML archive before 
+    compression. See README.md for details.
     
 - rdml
     

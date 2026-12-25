@@ -8,44 +8,63 @@ Changes on the RDML XML structures:
 - dataType
 
     Ncopy: New optional element
-      Abslute number of copies in a reaction.
-      Not Available: -1.0
+      Absolute number of target copies in the reaction at the start of the PCR. One
+      copy is one double stranded molecule or one single strand, see doubleStranded.
+      For non-saturating DNA binding dyes:
+        Ncopy = (nCopyFact * dyeConc * vol * NA) /
+                (1e15 * amplicon length * ampEff ^ cq)
+      For all others, with the lower oligoConc of both primers:
+        Ncopy = (nCopyFact * oligoConc * vol * NA) / (1e15 * ampEff ^ cq)
+      NA is 6.02214076e23, cq has to be the second derivative maximum. For single
+      stranded samples the result is doubled.
+      See doi:10.3390/ijms27062717
+      Not Available: -1.0 or element absent
 
 - dyeType
 
     nCopyFact: New optional element
       The nCopyFact is used in the calculation of Ncopy. Different reaction mixes
-      may require a slightly different factor. If no value is provided, for probes
-      0.10, for SYBR green 1.5 (using different calculation including amplicon 
-      length) and for Eva Green 0.04 is used.
+      may require a slightly different factor. If no value is provided, the
+      default value depends on dyeChemistry:
+        non-saturating DNA binding dye   1.5
+        saturating DNA binding dye       0.04
+        all probes and labelled primers  0.10
+      If dyeChemistry is absent, non-saturating DNA binding dye is assumed.
 
     dyeConc: New optional element
-      The nanomolar (nMol/l) concentration of the dye. For example, SYBR-Green is
-      used at 400.0 nanomolar (nMol/l) concentration. If no value is provided,
+      The nanomolar (nmol/l) concentration of the dye. For example, SYBR-Green is
+      used at 400.0 nanomolar (nmol/l) concentration. If no value is provided,
       400.0 is used as default value.
 
 - oligoType
 
     oligoConc: New optional element
-      The nanomolar (nMol/l) concentration of the oligo. Usually each oligo is used
-      in 10-1000 nanomolar (nMol/l) concentrations. If no value is provided, 250 is
+      The nanomolar (nmol/l) concentration of the oligo. Usually each oligo is used
+      in 10-1000 nanomolar (nmol/l) concentrations. If no value is provided, 250 is
       used as default value.
 
 - reactType
 
     vol: New optional element
-      the volume of the reaction in microliter.
+      The volume of the reaction in microliter. If no value is provided, 20 is used
+      as default value for formats with up to 12 columns and 10 for all others.
 
 - sampleType
 
     doubleStranded: New optional element
-      True if the nucleotides in this sample are at the start of the reaction double
+      True if the nucleic acids in this sample are at the start of the reaction double
       stranded like genomic DNA, plasmids or restriction fragments. If the element
-      is missing or false, the nucleotides are single standed like cDNA or oligos.
+      is missing or false, the nucleic acids are single stranded like cDNA or oligos.
       The default value is false meaning single stranded like cDNA.
 
 -----------------------------------------------------------------------------
 Clarifications of existing elements without functional changes:
+
+- dataType
+
+    corrF / corrP: Clarification of the documentation:
+      The calculation for Ncopy was added:
+      corrNcopy = (Ncopy * corrF) / corrP
 
 
       

@@ -6,11 +6,28 @@ compatible compression into an archive. The archive can have any name,
 but instead of having the extension .zip it should have the extension
 .rdml (preferably) or .rdm.
 
+Archives ending in .rdml or .rdm must contain exactly one file
+rdml_data.xml in the root of the archive. The files must be stored
+uncompressed or compressed with deflate and must not be encrypted.
+The archive may further contain:
+  - the folder partitions, only for the digital PCR tables named in
+    endPtTable
+  - files with third party information, their names must start with the
+    company name
+Software must ignore files it does not know.
+
 Software should be able to read compressed .rdml or .rdm files as well
 as uncompressed .xml files.
 
-The XML file should be encoded in UTF-8, \n should be used as newline 
-character and a point "." as decimal separator.
+The XML file must be encoded in UTF-8 and must not contain a document
+type declaration (DOCTYPE). \n should be used as newline character and
+a point "." as decimal separator.
+
+All elements belong to the XML namespace http://www.rdml.org. It should
+be declared once as default namespace at the root element:
+  <rdml version="1.3" xmlns="http://www.rdml.org">
+The elements should be written without prefix. Software must also read
+files which use a prefix like rdml:.
 
 XML is used to be human readable. All id strings in the file should 
 be unique short names as provided by the user. Do not use random 
@@ -23,7 +40,7 @@ of the "react": The different reasons for exclusion have to be separated
 by ";" semicolons. Do not set the value to "false" if it should be 
 included, just do not set this element.
 
-Digital PCR measure a high number of partitions. To not overload 
+Digital PCR measures a high number of partitions. To not overload 
 the XML file with this data, separate table files are used that 
 are stored in a partitions folder within the RDML zip file. The 
 counts of the partitions must be stored in the XML file within

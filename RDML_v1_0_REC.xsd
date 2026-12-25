@@ -48,7 +48,7 @@
      <xs:element name="dnaseTreatment" type="xs:boolean" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           True if RNA was DNAse treated prior cDNA synthesis.
+           True if RNA was DNase treated prior to cDNA synthesis.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -98,7 +98,7 @@
  <xs:complexType name="dataType">
    <xs:annotation>
      <xs:documentation>
-       Due to the high numbers of this elements names are kept short.
+       Due to the high number of these elements, names are kept short.
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -129,7 +129,7 @@
        <xs:annotation>
          <xs:documentation>
            Excluded - Present if this entry should not be evaluated. It can contain
-           an string with an explanation why it was excluded.
+           a string with an explanation why it was excluded.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -164,7 +164,7 @@
      <xs:element name="quantFluor" type="xs:float" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Quantification flourescence - The fluorescence corresponding to the treshold line.
+           Quantification fluorescence - The fluorescence corresponding to the threshold line.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -208,7 +208,10 @@
      <xs:element name="fluor" type="xs:float">
        <xs:annotation>
          <xs:documentation>
-           Fluorescence - The fluorescence measured.
+           Fluorescence - The fluorescence intensity as initially measured by the machine.
+           It should only be corrected for so-called machine background, not normalized to
+           a passive reference dye like ROX. The fluorescence intensity must not be
+           baseline corrected and should not have negative values.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -232,7 +235,10 @@
      <xs:element name="fluor" type="xs:float">
        <xs:annotation>
          <xs:documentation>
-           Fluorescence - The fluorescence measured.
+           Fluorescence - The fluorescence intensity as initially measured by the machine.
+           It should only be corrected for so-called machine background, not normalized to
+           a passive reference dye like ROX. The fluorescence intensity must not be
+           baseline corrected and should not have negative values.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -329,8 +335,8 @@
        <xs:annotation>
          <xs:documentation>
            The change of the temperature from one cycle to the next:
-           actual highTemperature = highTemperature + (temperatureChange * cycle couter)
-           actual lowTemperature = lowTemperature + (temperatureChange * cycle couter)
+           actual highTemperature = highTemperature + (temperatureChange * cycle counter)
+           actual lowTemperature = lowTemperature + (temperatureChange * cycle counter)
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -338,7 +344,7 @@
        <xs:annotation>
          <xs:documentation>
            The change of the duration from one cycle to the next:
-           actual duration = duration + (durationChange * cycle couter)
+           actual duration = duration + (durationChange * cycle counter)
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -367,7 +373,7 @@
  <xs:simpleType name="idType">
    <xs:annotation>
      <xs:documentation>
-       A ID must be at least one character and unique.
+       An ID must be at least one character and unique.
      </xs:documentation>
    </xs:annotation>
    <xs:restriction base ="xs:string">
@@ -402,12 +408,12 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="repeat" type="xs:positiveInteger">
+     <xs:element name="repeat" type="xs:nonNegativeInteger">
        <xs:annotation>
          <xs:documentation>
-           How often the loop is repeated. The first run through the loop is 
-           counted as 0, the last loop is "repeat" - 1. The loop is run 
-           through exactly "repeat" times.
+           Determines how often the steps are repeated after the first run. It is one less
+           than the number of cycles: for a PCR with 40 cycles "repeat" is 39. The first
+           run is counted as 0, the last run as "repeat".
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -464,11 +470,11 @@
      <xs:documentation>
        The format of the assay - This allows the software to display the data
        in a way which resembles the machine sample format. Due to technical 
-       improvements this list is likely to expand. Software should be able 
-       handle a "pcrFormatType" not listed here by teating them as 
+       improvements this list is likely to expand. Software should be able to 
+       handle a "pcrFormatType" not listed here by treating them as 
        "free format".
        It is required to label the "id" in "react" according to the pattern
-       give in the enumeration. For example if "96-well plate; A1-H12" is
+       given in the enumeration. For example if "96-well plate; A1-H12" is
        selected a valid "id" in "react" must be in the range of "A1" to "H12".
      </xs:documentation>
    </xs:annotation>
@@ -514,11 +520,12 @@
  <xs:simpleType name="quantityUnitType">
    <xs:annotation>
      <xs:documentation>
-       The unit the quantity
+       The unit of the quantity. All concentrations refer to the final reaction mix,
+       not to the sample solution added to it.
        cop   - copies per microliter  
        fold  - fold change  
        dil   - dilution (10 would mean 1:10 dilution)  
-       nMol  - nanomol per microliter 
+       nMol  - nanomol per liter (nanomolar, nmol/l)
        ng    - nanogram per microliter 
        other - other unit (must be linear, no exponents or logarithms allowed) 
      </xs:documentation>
@@ -536,7 +543,7 @@
  <xs:complexType name="rdmlIdType">
    <xs:annotation>
      <xs:documentation>
-       This element can be used to assign an publisher and id to the RDML file.
+       This element can be used to assign a publisher and id to the RDML file.
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -558,7 +565,7 @@
      <xs:documentation>
        A reaction is an independent chemical reaction corresponding for example
        to a well in a 96 well plate, a capillary in a rotor or a droplet on the
-       biotrophe slides. 
+       BioTrove slides. 
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -594,8 +601,8 @@
      <xs:annotation>
        <xs:documentation>
          The ID of this reaction - The ID can be only assigned freely if 
-         "pcrFormatType" is "free format". Otherwhise it is required to 
-         label the "id" according to the pattern give in "pcrFormatType".
+         "pcrFormatType" is "free format". Otherwise it is required to 
+         label the "id" according to the pattern given in "pcrFormatType".
          For example if "96-well plate; A1-H12" is selected a valid "id"
          must be in the range of "A1" to "H12".
        </xs:documentation>
@@ -607,7 +614,7 @@
    <xs:annotation>
      <xs:documentation>
        A run is a set of reactions performed in one "run", for example 
-       one plate, a slide in a biotrophe or one rotor. 
+       one plate, a slide in a BioTrove or one rotor. 
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -617,14 +624,14 @@
      <xs:element name="instrument" type="xs:string" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Description of the instrument used to aquire the data.
+           Description of the instrument used to acquire the data.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
      <xs:element name="dataCollectionSoftware" type="rdml:dataCollectionSoftwareType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Description of the software used to aquire the data.
+           Description of the software used to acquire the data.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -645,7 +652,7 @@
      <xs:element name="thermalCyclingConditions" type="rdml:idReferencesType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The program used to aquire the data.
+           The program used to acquire the data.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -653,7 +660,7 @@
      <xs:element name="runDate" type="xs:dateTime" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Date and time stamp when the data was aquired.
+           Date and time stamp when the data was acquired.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -661,7 +668,7 @@
        <xs:unique name="dataTarID">
          <xs:annotation>
            <xs:documentation>
-             tarID within the data must be unique.
+             The target ID (tar->@id) must be unique within the data elements of a react.
            </xs:documentation>
          </xs:annotation>
          <xs:selector xpath="./rdml:data/rdml:tar" />
@@ -677,10 +684,10 @@
      <xs:documentation>
        A sample is a defined template solution. Dilutions of the same stock 
        material differ in concentration and are considered different samples.
-       A technical replicate samples should contain the same name (reactions 
-       are performed on the same material), and biological replicates should 
-       contain different names (the nucleic acids derived from the different 
-       biological replicates are not the same). 
+       Technical replicates must have the same sample id and the same target id
+       (the reactions are performed on the same material), biological replicates
+       must have different sample ids (the nucleic acids derived from the
+       different biological replicates are not the same).
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -702,10 +709,10 @@
            if the "type" is "std" or "opt". If the "type" is "std" this value should give 
            a copy number or DNA concentration. Only the use of true numbers is valid like 
            1, 10, 100, 1000 or 1, 0.1, 0.01, 0.001. The use of exponents is not valid like
-           1, 2, 3, 4 or -1, -2, -3, -4 beause it will not be interpreted as 10E1, 10E2, 
-           10E3, 10E4 or 10E-1, 10E-2, 10E-3. If the "type" is "opt" this value should give 
-           the DNA concentration in nanogram / microliter. Use quantUnit to indicate the 
-           unit.
+           1, 2, 3, 4 or -1, -2, -3, -4 because it will not be interpreted as 1E1, 1E2, 
+           1E3, 1E4 or 1E-1, 1E-2, 1E-3. If the "type" is "opt" this value should give 
+           the DNA concentration in nanogram / microliter. Use the element unit to
+           indicate the unit.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -728,7 +735,7 @@
      <xs:element name="templateDNAQuantity" type="xs:double" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The template DNA concetration in nanogram / microliter in the reaction mix.
+           The template DNA concentration in nanogram / microliter in the reaction mix.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -758,7 +765,7 @@
 
  <xs:simpleType name="sequenceType">
    <xs:restriction base="xs:string">
-     <xs:pattern value="([a|c|g|t|r|y|s|w|k|m|b|d|h|v|n|A|C|G|T|R|Y|S|W|K|M|B|D|H|V|N]+)">
+     <xs:pattern value="[acgturyswkmbdhvnACGTURYSWKMBDHVN]+">
        <xs:annotation>
          <xs:documentation>
            All the IUPAC codes :
@@ -825,7 +832,7 @@
    <xs:annotation>
      <xs:documentation>
        A target is a defined PCR reaction. PCR reactions at the same gene 
-       which differ in primer sequences are considered different samples. 
+       which differ in primer sequences are considered different targets. 
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -843,7 +850,7 @@
      <xs:element name="detectionLimit" type="xs:float" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The detection limit is given in copies per microliter.
+           The detection limit is given in copies per microliter of the final reaction mix.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -898,7 +905,7 @@
        <xs:annotation>
          <xs:documentation>
            The change of the temperature from one cycle to the next:
-           actual temperature = temperature + (temperatureChange * cycle couter)
+           actual temperature = temperature + (temperatureChange * cycle counter)
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -906,7 +913,7 @@
        <xs:annotation>
          <xs:documentation>
            The change of the duration from one cycle to the next:
-           actual duration = duration + (durationChange * cycle couter)
+           actual duration = duration + (durationChange * cycle counter)
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -950,7 +957,7 @@
  <xs:complexType name="thermalCyclingConditionsType">
    <xs:annotation>
      <xs:documentation>
-       A cycling program for PCR or to amplify cDNA.
+       A cycling program for PCR or cDNA synthesis.
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -999,7 +1006,7 @@
      <xs:element name="name" type="xs:string" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Reference to an external database, for example "genebank".
+           Reference to an external database, for example "GenBank".
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1058,7 +1065,7 @@
          <xs:unique name="targetXRefId">
            <xs:annotation>
              <xs:documentation>
-               xRefs within the sample types must be unique.
+               xRefs within the target types must be unique.
              </xs:documentation>
            </xs:annotation>
            <xs:selector xpath="./rdml:xRef" />
@@ -1085,6 +1092,15 @@
            <xs:selector xpath="./rdml:step" />
            <xs:field xpath="rdml:nr" />
          </xs:unique>
+         <xs:keyref name="loopGotoKeyRef" refer="rdml:thermalUniId">
+           <xs:annotation>
+             <xs:documentation>
+               goto within a loop must refer to an existing step nr.
+             </xs:documentation>
+           </xs:annotation>
+           <xs:selector xpath="./rdml:step/rdml:loop" />
+           <xs:field xpath="rdml:goto" />
+         </xs:keyref>
          <xs:unique name="thermalCyclingConditionsDocumentationId">
            <xs:annotation>
              <xs:documentation>
