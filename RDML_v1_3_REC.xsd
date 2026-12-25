@@ -69,6 +69,17 @@
    </xs:sequence>
  </xs:complexType>
 
+ <xs:simpleType name="celsiusType">
+   <xs:union memberTypes="rdml:nanType">
+     <xs:simpleType>
+       <xs:restriction base="xs:float">
+         <xs:minInclusive value="0"/>
+         <xs:maxInclusive value="200"/>
+       </xs:restriction>
+     </xs:simpleType>
+   </xs:union>
+ </xs:simpleType>
+
  <xs:complexType name="commercialAssayType">
    <xs:annotation>
      <xs:documentation>
@@ -93,6 +104,13 @@
      <xs:enumeration value="manual threshold and baseline settings"/>
      <xs:enumeration value="second derivative maximum"/>
      <xs:enumeration value="other"/>
+   </xs:restriction>
+ </xs:simpleType>
+
+ <xs:simpleType name="cycleType">
+   <xs:restriction base="xs:float">
+     <xs:minInclusive value="1"/>
+     <xs:maxExclusive value="INF"/>
    </xs:restriction>
  </xs:simpleType>
 
@@ -122,7 +140,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="cq" type="xs:float" minOccurs="0">
+     <xs:element name="cq" type="rdml:notAvailableFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Quantification cycle - The calculated fractional PCR cycle used 
@@ -131,7 +149,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="N0" type="xs:float" minOccurs="0">
+     <xs:element name="N0" type="rdml:notAvailableN0Type" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Pronounced N-zero. Target quantity or starting concentration per
@@ -147,7 +165,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="ampEff" type="xs:float" minOccurs="0">
+     <xs:element name="ampEff" type="rdml:notAvailableFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Amplification efficiency should be given as the fold-increase
@@ -158,7 +176,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="ampEffSE" type="xs:float" minOccurs="0">
+     <xs:element name="ampEffSE" type="rdml:notAvailableFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The standard error of the value provided in "ampEff"
@@ -167,7 +185,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="corrF" type="xs:float" minOccurs="0">
+     <xs:element name="corrF" type="rdml:fractionType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The correction factor indicating the fraction of the expected
@@ -180,7 +198,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="corrP" type="xs:float" minOccurs="0">
+     <xs:element name="corrP" type="rdml:notAvailableFactorType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The correction factor to correct for inter run differences
@@ -192,7 +210,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="corrCq" type="xs:float" minOccurs="0">
+     <xs:element name="corrCq" type="rdml:noInfFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Corrected quantification cycle - The corrected calculated fractional
@@ -201,7 +219,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="meltTemp" type="xs:float" minOccurs="0">
+     <xs:element name="meltTemp" type="rdml:celsiusType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The melting temperature in degrees Celsius of the amplified amplicon.
@@ -244,14 +262,14 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="endPt" type="xs:float" minOccurs="0">
+     <xs:element name="endPt" type="rdml:noInfFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            End point - Result of an endpoint measurement.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="bgFluor" type="xs:float" minOccurs="0">
+     <xs:element name="bgFluor" type="rdml:noInfFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Background fluorescence - The y-intercept of the baseline 
@@ -259,7 +277,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="bgFluorSlp" type="xs:float" minOccurs="0">
+     <xs:element name="bgFluorSlp" type="rdml:noInfFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Background fluorescence slope - The slope of the baseline trend 
@@ -269,7 +287,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="quantFluor" type="xs:float" minOccurs="0">
+     <xs:element name="quantFluor" type="rdml:notAvailableFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Quantification fluorescence - The fluorescence value corresponding to the threshold line.
@@ -300,21 +318,22 @@
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
-     <xs:element name="cyc" type="xs:float">
+     <xs:element name="cyc" type="rdml:cycleType">
        <xs:annotation>
          <xs:documentation>
            Cycle - The PCR cycle at which the data point was collected.
+           The first cycle of the PCR is 1.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="tmp" type="xs:float" minOccurs="0">
+     <xs:element name="tmp" type="rdml:celsiusType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Temperature - The temperature in degrees Celsius at the time of measurement.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="fluor" type="xs:float">
+     <xs:element name="fluor" type="rdml:noInfFloatType">
        <xs:annotation>
          <xs:documentation>
            Fluorescence - The fluorescence intensity as initially measured by the machine.
@@ -334,14 +353,14 @@
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
-     <xs:element name="tmp" type="xs:float">
+     <xs:element name="tmp" type="rdml:celsiusType">
        <xs:annotation>
          <xs:documentation>
            Temperature - The temperature in degrees Celsius of this data point.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="fluor" type="xs:float">
+     <xs:element name="fluor" type="rdml:noInfFloatType">
        <xs:annotation>
          <xs:documentation>
            Fluorescence - The fluorescence intensity as initially measured by the machine.
@@ -449,6 +468,17 @@
    <xs:attribute name="id" type="rdml:idType" use="required"/>
  </xs:complexType>
 
+ <xs:simpleType name="fractionType">
+   <xs:union memberTypes="rdml:nanType">
+     <xs:simpleType>
+       <xs:restriction base="xs:float">
+         <xs:minInclusive value="0"/>
+         <xs:maxInclusive value="1"/>
+       </xs:restriction>
+     </xs:simpleType>
+   </xs:union>
+ </xs:simpleType>
+
  <xs:complexType name="gradientType">
    <xs:annotation>
      <xs:documentation>
@@ -456,14 +486,14 @@
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
-     <xs:element name="highTemperature" type="xs:float">
+     <xs:element name="highTemperature" type="rdml:celsiusType">
        <xs:annotation>
          <xs:documentation>
            The high temperature of the gradient in degrees Celsius.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="lowTemperature" type="xs:float">
+     <xs:element name="lowTemperature" type="rdml:celsiusType">
        <xs:annotation>
          <xs:documentation>
            The low temperature of the gradient in degrees Celsius.
@@ -477,7 +507,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="temperatureChange" type="xs:float" minOccurs="0">
+     <xs:element name="temperatureChange" type="rdml:noInfFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The change of the temperature from one cycle to the next:
@@ -501,7 +531,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="ramp" type="xs:float" minOccurs="0">
+     <xs:element name="ramp" type="rdml:positiveFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The temperature change from one step to the next in degrees
@@ -587,6 +617,83 @@
    </xs:restriction>
  </xs:simpleType>
  
+ <xs:simpleType name="nanType">
+   <xs:annotation>
+     <xs:documentation>
+       NaN is only allowed because some machines use it for Not Available. In
+       new files the element should be absent or, where it is described, -1.0.
+     </xs:documentation>
+   </xs:annotation>
+   <xs:restriction base="xs:float">
+     <xs:enumeration value="NaN"/>
+   </xs:restriction>
+ </xs:simpleType>
+
+ <xs:simpleType name="noInfFloatType">
+   <xs:annotation>
+     <xs:documentation>
+       All numbers and NaN are allowed, only INF and -INF are excluded.
+     </xs:documentation>
+   </xs:annotation>
+   <xs:restriction base="xs:float">
+     <xs:pattern value="[^I]*"/>
+   </xs:restriction>
+ </xs:simpleType>
+
+ <xs:simpleType name="nonNegativeFloatType">
+   <xs:union memberTypes="rdml:nanType">
+     <xs:simpleType>
+       <xs:restriction base="xs:float">
+         <xs:minInclusive value="0"/>
+         <xs:maxExclusive value="INF"/>
+       </xs:restriction>
+     </xs:simpleType>
+   </xs:union>
+ </xs:simpleType>
+
+ <xs:simpleType name="notAvailableFactorType">
+   <xs:annotation>
+     <xs:documentation>
+       -10.0 is only allowed because older files use it for Not Available. New
+       files must use -1.0.
+     </xs:documentation>
+   </xs:annotation>
+   <xs:union memberTypes="rdml:positiveFloatType">
+     <xs:simpleType>
+       <xs:restriction base="xs:float">
+         <xs:enumeration value="-1.0"/>
+         <xs:enumeration value="-10.0"/>
+       </xs:restriction>
+     </xs:simpleType>
+   </xs:union>
+ </xs:simpleType>
+
+ <xs:simpleType name="notAvailableFloatType">
+   <xs:union memberTypes="rdml:nonNegativeFloatType">
+     <xs:simpleType>
+       <xs:restriction base="xs:float">
+         <xs:enumeration value="-1.0"/>
+       </xs:restriction>
+     </xs:simpleType>
+   </xs:union>
+ </xs:simpleType>
+
+ <xs:simpleType name="notAvailableN0Type">
+   <xs:annotation>
+     <xs:documentation>
+       -999.0 is only allowed because older files use it for Not Available. New
+       files must use -1.0.
+     </xs:documentation>
+   </xs:annotation>
+   <xs:union memberTypes="rdml:notAvailableFloatType">
+     <xs:simpleType>
+       <xs:restriction base="xs:float">
+         <xs:enumeration value="-999.0"/>
+       </xs:restriction>
+     </xs:simpleType>
+   </xs:union>
+ </xs:simpleType>
+
  <xs:simpleType name="nucleotideType">
    <xs:restriction base="xs:string">
      <xs:enumeration value="DNA"/>
@@ -623,7 +730,7 @@
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
-     <xs:element name="volume" type="xs:float">
+     <xs:element name="volume" type="rdml:positiveFloatType">
        <xs:annotation>
          <xs:documentation>
            The average volume of one partition in nanoliter (nl).
@@ -733,7 +840,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="conc" type="xs:float" minOccurs="0">
+     <xs:element name="conc" type="rdml:nonNegativeFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            Concentration - The concentration in copies per microliter reaction
@@ -752,7 +859,7 @@
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
-     <xs:element name="temperature" type="xs:float">
+     <xs:element name="temperature" type="rdml:celsiusType">
        <xs:annotation>
          <xs:documentation>
            The temperature in degrees Celsius to maintain during the pause.
@@ -794,12 +901,23 @@
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
-     <xs:element name="rows" type="xs:int"/>
-     <xs:element name="columns" type="xs:int"/>
+     <xs:element name="rows" type="rdml:rowsType"/>
+     <xs:element name="columns" type="xs:positiveInteger"/>
      <xs:element name="rowLabel" type="rdml:labelFormatType"/>
      <xs:element name="columnLabel" type="rdml:labelFormatType"/>
    </xs:sequence>
  </xs:complexType>
+
+ <xs:simpleType name="positiveFloatType">
+   <xs:union memberTypes="rdml:nanType">
+     <xs:simpleType>
+       <xs:restriction base="xs:float">
+         <xs:minExclusive value="0"/>
+         <xs:maxExclusive value="INF"/>
+       </xs:restriction>
+     </xs:simpleType>
+   </xs:union>
+ </xs:simpleType>
 
  <xs:simpleType name="primingMethodType">
    <xs:annotation>
@@ -823,7 +941,7 @@
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
-     <xs:element name="value" type="xs:float"/>
+     <xs:element name="value" type="rdml:nonNegativeFloatType"/>
      <xs:element name="unit" type="rdml:quantityUnitType"/>
    </xs:sequence>
    <xs:attribute name="targetId" type="rdml:idType"/>
@@ -968,6 +1086,12 @@
      </xs:annotation>
    </xs:attribute>
  </xs:complexType>
+
+ <xs:simpleType name="rowsType">
+   <xs:restriction base="xs:int">
+     <xs:pattern value="-1|0*[1-9][0-9]*"/>
+   </xs:restriction>
+ </xs:simpleType>
 
  <xs:complexType name="runType">
    <xs:annotation>
@@ -1230,7 +1354,7 @@
      <xs:element name="xRef" type="rdml:xRefType" minOccurs="0" maxOccurs="unbounded"/>
      <xs:element name="type" type="rdml:targetTypeType"/>
      <xs:element name="amplificationEfficiencyMethod" type="xs:string" minOccurs="0"/>
-     <xs:element name="amplificationEfficiency" type="xs:float" minOccurs="0">
+     <xs:element name="amplificationEfficiency" type="rdml:notAvailableFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The expected amplification efficiency should be given as the
@@ -1240,7 +1364,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="amplificationEfficiencySE" type="xs:float" minOccurs="0">
+     <xs:element name="amplificationEfficiencySE" type="rdml:notAvailableFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The expected standard error of the value provided in
@@ -1249,14 +1373,14 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="meltingTemperature" type="xs:float" minOccurs="0">
+     <xs:element name="meltingTemperature" type="rdml:celsiusType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The expected melting temperature in degrees Celsius of the amplified amplicon.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="detectionLimit" type="xs:float" minOccurs="0">
+     <xs:element name="detectionLimit" type="rdml:nonNegativeFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The detection limit is given in copies per microliter of the final reaction mix.
@@ -1296,7 +1420,7 @@
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
-     <xs:element name="temperature" type="xs:float">
+     <xs:element name="temperature" type="rdml:celsiusType">
        <xs:annotation>
          <xs:documentation>
            The temperature of the step in degrees Celsius.
@@ -1310,7 +1434,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="temperatureChange" type="xs:float" minOccurs="0">
+     <xs:element name="temperatureChange" type="rdml:noInfFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The change of the temperature from one cycle to the next:
@@ -1333,7 +1457,7 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="ramp" type="xs:float" minOccurs="0">
+     <xs:element name="ramp" type="rdml:positiveFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The allowed temperature change from one step to the next in degrees
@@ -1346,7 +1470,7 @@
 
  <xs:complexType name="templateQuantityType">
    <xs:sequence>
-     <xs:element name="conc" type="xs:float">
+     <xs:element name="conc" type="rdml:nonNegativeFloatType">
        <xs:annotation>
          <xs:documentation>
            Concentration of the template in nanogram per microliter in the 
@@ -1367,7 +1491,7 @@
    <xs:sequence>
      <xs:element name="description" type="xs:string" minOccurs="0"/>
      <xs:element name="documentation" type="rdml:idReferencesType" minOccurs="0" maxOccurs="unbounded"/>
-     <xs:element name="lidTemperature" type="xs:float" minOccurs="0">
+     <xs:element name="lidTemperature" type="rdml:celsiusType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
            The temperature in degrees Celsius of the lid during cycling.
