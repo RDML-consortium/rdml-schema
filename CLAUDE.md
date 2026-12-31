@@ -28,6 +28,10 @@ Contents:
 - The schema texts explain what a field contains and, if there is one, the default when the field is absent. Calculations are allowed. They do not explain how RDML-Tools or `rdml.py` work.
 - The CR is a draft: units, defaults and elements may change between drafts without a new version number or a changelog entry, as the unit of `dyeConc` did (umol/l until March 2025, now nmol/l). Do not report or fix this in the schema; `linRegPCR()` in `rdml.py` only warns if the value is implausibly low.
 - The partition counts `pos`, `neg`, `undef` and `excl` in `partitionDataType` stay `xs:int`, even though negative counts are valid that way. Do not report or fix this.
+- `volume` in `partitionsType` stays mandatory, and the schema does not describe how `conc` is calculated. Do not report or fix this.
+- RDES is a simple format: a sample has one sample type (2.7.1), although RDML allows one type per target. Do not report or fix this.
+- RDES keeps its version v1.0.0 when rules are clarified, no new version number and no list of changes. Do not report or fix this.
+- The description of `MD5Hash` and the strict `xs:any` in `thirdPartyExtensionsType` (only v1.0) stay as they are. Do not report or fix this.
 - Order inside `xs:sequence` matters. `rdmlpython/rdml.py` keeps ordered lists of child tags that mirror each sequence (each class's `xmlkeys()`, plus `_getXMLDataType()` for `react/data` and `_getXMLPartitionDataType()` for partitions). It uses these lists to insert elements in a schema-valid position. A new or reordered element therefore also needs a change in `rdml.py`, along with its `migrate_version_*` methods.
 - `rdml.py` loads these files by their exact filenames (`Rdml.validate()` / `Rdml.isvalid()`). Renaming a file, for example promoting `v1_4_CR` to `v1_4_REC`, breaks validation until `rdml.py` is updated too.
 - To check a file against the schemas, use the parent library: `python3 rdml.py -v file.rdml`, run from the `rdmlpython` root.

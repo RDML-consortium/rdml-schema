@@ -22,6 +22,9 @@ Changes on the RDML XML structures:
 
 - dyeType
 
+    Reaction mixes which differ in nCopyFact or dyeConc require separate dye
+    elements with different ids.
+
     nCopyFact: New optional element
       The nCopyFact is used in the calculation of Ncopy. Different reaction mixes
       may require a slightly different factor. If no value is provided, the
@@ -32,16 +35,24 @@ Changes on the RDML XML structures:
       If dyeChemistry is absent, non-saturating DNA binding dye is assumed.
 
     dyeConc: New optional element
-      The nanomolar (nmol/l) concentration of the dye. For example, SYBR-Green is
-      used at 400.0 nanomolar (nmol/l) concentration. If no value is provided,
-      400.0 is used as default value.
+      The nanomolar (nmol/l) concentration of the DNA binding dye in the final
+      reaction mix. If no value is provided, 1250.0 is used as default value for
+      saturating DNA binding dyes and 400.0 for all others. The concentration of
+      probes and labelled primers is given in oligoConc.
 
 - oligoType
 
     oligoConc: New optional element
-      The nanomolar (nmol/l) concentration of the oligo. Usually each oligo is used
-      in 10-1000 nanomolar (nmol/l) concentrations. If no value is provided, 250 is
-      used as default value.
+      The nanomolar (nmol/l) concentration of the oligo in the final reaction
+      mix. Usually each oligo is used in 10-1000 nanomolar (nmol/l)
+      concentrations. If no value is provided, 250.0 is used as default value
+      for primers and 100.0 for probes. Not used for the amplicon.
+
+- partitionsType
+
+    endPtTable: Only a filename without folder is valid now.
+      Slashes, backslashes, colons, tabs, newlines and empty names are not
+      valid anymore.
 
 - reactType
 
@@ -53,9 +64,17 @@ Changes on the RDML XML structures:
 
     doubleStranded: New optional element
       True if the nucleic acids in this sample are at the start of the reaction double
-      stranded like genomic DNA, plasmids or restriction fragments. If the element
-      is missing or false, the nucleic acids are single stranded like cDNA or oligos.
-      The default value is false meaning single stranded like cDNA.
+      stranded like genomic DNA, plasmids or restriction fragments. The sample is
+      double stranded if this element is true or if nucleotide in templateQuantity is
+      genomic DNA. In all other cases it is single stranded like cDNA or oligos.
+      Software should give a warning if both contradict: false with genomic DNA or
+      true with cDNA or RNA.
+
+- xRefType
+
+    name, id: Both elements are required now.
+      An id can not be resolved without the name of the database, and duplicate
+      entries were not detected if one of both was missing.
 
 - Numbers in all types
 
@@ -65,6 +84,11 @@ Changes on the RDML XML structures:
 
     The values -999.0 for N0, -10.0 for corrP and other negative values for
     corrCq are not valid anymore, use -1.0 (Not Available) instead.
+
+- Ids in all types
+
+    Whitespace at the start or end, tabs and newlines are not valid anymore.
+    Spaces within an id like "Exon 1" are still valid.
 
 -----------------------------------------------------------------------------
 Clarifications of existing elements without functional changes:

@@ -13,20 +13,25 @@ Changes between RDML v1.1 to v 1.2
       Use the annotation element instead.
       
     templateRNAQuantity: Element was removed
-      Use the templateQuantity element instead.
+      Use the templateQuantity element with nucleotide RNA instead.
       
     templateDNAQuantity: Element was removed
-      Use the templateQuantity element instead.
+      Use the templateQuantity element with nucleotide DNA, genomic DNA or
+      cDNA instead.
 
     templateQuantity: New optional element
       Use this element to define the nucleotide concentration of
       the template.
       It has the subelements:
         - conc
-          Concentration of the template in nanogram per microliter in the 
-          final reaction mix.
+          Concentration of the template in nanogram per microliter in the
+          final reaction mix. For cDNA samples usually the equivalent RNA
+          concentration is given, calculated from the RNA used for the cDNA
+          synthesis.
         - nucleotide
-          The type of nucleotide used as template. Possible values are genomic DNA,
+          The type of nucleic acid which was measured to determine conc. It is
+          RNA for the equivalent RNA concentration of a cDNA sample, and cDNA
+          only if the cDNA itself was measured. Possible values are genomic DNA,
           cDNA, DNA, RNA.
          
 - targetType
@@ -61,24 +66,25 @@ Clarifications of existing elements without functional changes:
 - sampleType
 
     quantity:
-      Quantity - The reference quantity of this sample. It should be only used if the 
-      sample is part of a standard curve. The provided value will be used to quantify 
-      unknown samples in absolute quantification assays.  
+      Quantity - The reference quantity of this sample. It should be used if the
+      sample is part of a standard curve (type std), an optical calibrator (type
+      opt, usually in ng) or if its quantity is known. The quantities of std and opt
+      samples are used to quantify unknown samples in absolute quantification assays.
       Only the use of true numbers is valid like 1, 10, 100, 1000 or 1, 0.1, 0.01, 
       0.001. The use of exponents is not valid like 1, 2, 3, 4 or -1, -2, -3, -4 
       because it will not be interpreted as 1E1, 1E2, 1E3, 1E4 or 1E-1, 1E-2, 
-      1E-3, 1E-4.         
+      1E-3, 1E-4. With the unit dil the quantity is 1 / value.
 
 - targetType
       A target is a defined PCR reaction. PCR reactions for the same gene 
-      which differ in primer sequences are considered different targets.
+      which differ in primer sequences or dye are considered different targets.
 
 - dataType      
       
     excl: Clarification of the documentation:
-      Excluded - If present, this entry should not be evaluated. Do not set 
-      this element to false if this entry is valid, leave the entire 
-      element out instead. 
+      Excluded - If present, this entry should not be evaluated, independent of
+      the content. Also "false" or "no" exclude it. If this entry is valid, leave
+      the entire element out.
       It may contain a string with reason for exclusion. Several reasons 
       for exclusion should be separated by semicolons ";".
       
@@ -91,7 +97,7 @@ Clarifications of existing elements without functional changes:
 
 - idType
 
-    Clarification of the documentation: An ID must be at least one 
-    character and unique. The id should be a human readable short name as 
-    it was provided by the user.
+    Clarification of the documentation: An ID must be at least one
+    character and unique among all elements of the same type. The id should
+    be a human readable short name as it was provided by the user.
       

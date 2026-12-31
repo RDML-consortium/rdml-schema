@@ -36,9 +36,11 @@ Also different dilutions would require different ids, because the solutions are 
 the moment of adding to the qPCR reaction of different concentration. We suggest 
 adding the concentration to the id and making it thereby unique.
 
-The concept of a target is the solution added to the sample to form the qPCR 
-reaction mix. Targets need to refer to dyes and same targets using different dyes 
-would be considered different and require different target ids.
+The concept of a target is one defined PCR reaction: the combination of primers,
+probe and dye which amplifies and detects one gene. In a multiplex reaction
+several targets are measured in the same solution. The same gene detected with
+different primers or a different dye is a different target and requires a
+different target id. Targets need to refer to dyes.
 
 Thermal cycling conditions allow to describe the steps a thermocycler goes through 
 to amplify the DNA. It is a very flexible way to model all programs. It can also 
@@ -79,4 +81,13 @@ RDML files are zip archives with the extension .rdml (preferably) or .rdm. They
 contain the XML data in the file rdml_data.xml. The rules for the content of the 
 archive, the compression and the encoding are given in the file format notes of the 
 version, for the current version in file_format_notes_v1_4_0_CR.txt.
+
+Digital PCR data are stored as counts in the partitions elements, the values of
+the single partitions in table files in the folder partitions of the archive (see
+the file format notes).
+
+Files in this repository:
+- RDML_v1_3_REC.xsd (latest recommendation)
+- RDML_v1_4_CR.xsd (candidate recommendation, may still change)
+- RDES_v1_0_REC.txt (simple spreadsheet format for raw data)
  

@@ -8,7 +8,7 @@
    <xs:documentation>
      The MIT License
 
-     Copyright (c) 2008 the RDML-consortium
+     Copyright (c) 2008-2027 the RDML-consortium
 
      Permission is hereby granted, free of charge, to any person obtaining a copy
      of this software and associated documentation files (the "Software"), to deal
@@ -168,7 +168,8 @@
      <xs:element name="endPt" type="rdml:noInfFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           End point - Result of an endpoint measurement.
+           End point - The fluorescence intensity of an endpoint measurement
+           without any baseline correction.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -182,7 +183,8 @@
      <xs:element name="quantFluor" type="rdml:notAvailableFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Quantification fluorescence - The fluorescence corresponding to the threshold line.
+           Quantification fluorescence - The baseline corrected fluorescence
+           corresponding to the threshold line.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -324,7 +326,10 @@
  <xs:complexType name="gradientType">
    <xs:annotation>
      <xs:documentation>
-       This step forms a temperature gradient on the heat block.
+       This step forms a temperature gradient on the heat block. The direction
+       of the gradient depends on the machine. The temperatures of the rows or
+       columns should be given in the description of the step. The gradient step
+       should not be used for melting curves, see temperatureType.
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -345,7 +350,7 @@
      <xs:element name="duration" type="xs:positiveInteger">
        <xs:annotation>
          <xs:documentation>
-           The duration of this step in seconds.
+           The duration of this step in whole seconds.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -355,6 +360,8 @@
            The change of the temperature from one cycle to the next:
            actual highTemperature = highTemperature + (temperatureChange * cycle counter)
            actual lowTemperature = lowTemperature + (temperatureChange * cycle counter)
+           The cycle counter is the one of the innermost loop containing this
+           step. It is 0 in the first run and if the step is not part of a loop.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -363,6 +370,7 @@
          <xs:documentation>
            The change of the duration from one cycle to the next:
            actual duration = duration + (durationChange * cycle counter)
+           The resulting duration must be higher than 0.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -376,8 +384,9 @@
      <xs:element name="ramp" type="rdml:positiveFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The temperature change from one step to the next in
-           Celsius per second. No value means maximal change rate.
+           The temperature change used to reach the temperature of this step in
+           degrees Celsius per second, always given as positive value for heating
+           and cooling. No value means maximal change rate.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -391,7 +400,9 @@
  <xs:simpleType name="idType">
    <xs:annotation>
      <xs:documentation>
-       An ID must be at least one character and unique.
+       An ID must be at least one character and unique among all elements of the
+       same type. The id of a run must be unique within its experiment, the id
+       of a react within its run.
      </xs:documentation>
    </xs:annotation>
    <xs:restriction base ="xs:string">
@@ -516,15 +527,22 @@
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="sequence" type="rdml:sequenceType"/>
+     <xs:element name="sequence" type="rdml:sequenceType" minOccurs="0">
+       <xs:annotation>
+         <xs:documentation>
+           The sequence of the oligo. It may only be absent if the sequence is
+           unknown, for example for commercial assays.
+         </xs:documentation>
+       </xs:annotation>
+     </xs:element>
    </xs:sequence>
  </xs:complexType>
 
  <xs:complexType name="pauseType">
    <xs:annotation>
      <xs:documentation>
-       This step allows to pause at a certain temperature. It is typically the
-       last step in an amplification protocol.  
+       This step holds a certain temperature until the user continues or stops
+       the program. It is typically the last step in an amplification protocol.
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -608,7 +626,8 @@
        not to the sample solution added to it.
        cop   - copies per microliter  
        fold  - fold change  
-       dil   - dilution (10 would mean 1:10 dilution)  
+       dil   - dilution factor (10 means 1/10 of the undiluted concentration, higher
+               values mean less template, values below 1 should not be used)
        nMol  - nanomol per liter (nanomolar, nmol/l)
        ng    - nanogram per microliter 
        other - other unit (must be linear, no exponents or logarithms allowed) 
@@ -744,7 +763,8 @@
      <xs:element name="runDate" type="xs:dateTime" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           Date and time stamp when the data was acquired.
+           Date and time at the start of the run. If no time zone is given, the
+           time is UTC.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -778,11 +798,12 @@
      <xs:element name="description" type="xs:string" minOccurs="0"/>
      <xs:element name="documentation" type="rdml:idReferencesType" minOccurs="0" maxOccurs="unbounded"/>
      <xs:element name="xRef" type="rdml:xRefType" minOccurs="0" maxOccurs="unbounded"/>
-     <xs:element name="type" type="rdml:sampleTypeType" default="unkn"/>
-     <xs:element name="interRunCalibrator" type="xs:boolean" default="false" minOccurs="0">
+     <xs:element name="type" type="rdml:sampleTypeType"/>
+     <xs:element name="interRunCalibrator" type="xs:boolean" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           True if this sample should be used as inter run calibrator
+           True if this sample should be used as inter run calibrator. If the element is
+           missing, the value is false.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -794,16 +815,18 @@
            a copy number or DNA concentration. Only the use of true numbers is valid like 
            1, 10, 100, 1000 or 1, 0.1, 0.01, 0.001. The use of exponents is not valid like
            1, 2, 3, 4 or -1, -2, -3, -4 because it will not be interpreted as 1E1, 1E2, 
-           1E3, 1E4 or 1E-1, 1E-2, 1E-3. If the "type" is "opt" this value should give 
+           1E3, 1E4 or 1E-1, 1E-2, 1E-3. With the unit dil the quantity is 1 / value.
+           If the "type" is "opt" this value should give
            the DNA concentration in nanogram / microliter. Use the element unit to
            indicate the unit.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
-     <xs:element name="calibratorSample" type="xs:boolean" default="false" minOccurs="0">
+     <xs:element name="calibratorSample" type="xs:boolean" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           True if this sample was used as calibrator sample
+           True if this sample was used as calibrator sample. If the element is missing,
+           the value is false.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -876,6 +899,14 @@
  </xs:simpleType>
 
  <xs:complexType name="sequencesType">
+   <xs:annotation>
+     <xs:documentation>
+       All sequences are given in 5' to 3' direction, the primers and probes as
+       they are synthesized. The amplicon is the complete PCR product including
+       both primers. Either strand may be given: it starts with one primer and
+       ends with the reverse complement of the other primer.
+     </xs:documentation>
+   </xs:annotation>
    <xs:sequence>
      <xs:element name="forwardPrimer" type="rdml:oligoType" minOccurs="0"/>
      <xs:element name="reversePrimer" type="rdml:oligoType" minOccurs="0"/>
@@ -896,8 +927,9 @@
      <xs:element name="nr" type="rdml:stepNumberType">
        <xs:annotation>
          <xs:documentation>
-           The incremental number of the step. First step should be nr = 1 and then 
-           increment each step by + 1.
+           The number of the step. The steps are executed in the order of nr,
+           independent of their order in the file. The first step should be
+           nr = 1, each following step is incremented by 1.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -916,7 +948,7 @@
    <xs:annotation>
      <xs:documentation>
        A target is a defined PCR reaction. PCR reactions at the same gene 
-       which differ in primer sequences are considered different targets. 
+       which differ in primer sequences or dye are considered different targets.
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -967,7 +999,10 @@
  <xs:complexType name="temperatureType">
    <xs:annotation>
      <xs:documentation>
-       This step keeps a constant temperature on the heat block.
+       This step keeps a constant temperature on the heat block. A melting curve
+       is described by a step with the start temperature followed by a step with
+       the end temperature, the heating rate in ramp and measure set to
+       "meltcurve".
      </xs:documentation>
    </xs:annotation>
    <xs:sequence>
@@ -981,7 +1016,7 @@
      <xs:element name="duration" type="xs:positiveInteger">
        <xs:annotation>
          <xs:documentation>
-           The duration of this step in seconds.
+           The duration of this step in whole seconds.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -990,6 +1025,8 @@
          <xs:documentation>
            The change of the temperature from one cycle to the next:
            actual temperature = temperature + (temperatureChange * cycle counter)
+           The cycle counter is the one of the innermost loop containing this
+           step. It is 0 in the first run and if the step is not part of a loop.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -998,6 +1035,7 @@
          <xs:documentation>
            The change of the duration from one cycle to the next:
            actual duration = duration + (durationChange * cycle counter)
+           The resulting duration must be higher than 0.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1011,8 +1049,9 @@
      <xs:element name="ramp" type="rdml:positiveFloatType" minOccurs="0">
        <xs:annotation>
          <xs:documentation>
-           The allowed temperature change from one step to the next in
-           Celsius per second. No value means maximal change rate.
+           The temperature change used to reach the temperature of this step in
+           degrees Celsius per second, always given as positive value for heating
+           and cooling. No value means maximal change rate.
          </xs:documentation>
        </xs:annotation>
      </xs:element>
@@ -1110,14 +1149,16 @@
        <xs:element name="dateMade" type="xs:dateTime" minOccurs="0">
          <xs:annotation>
            <xs:documentation>
-             The timestamp of the creation of this file.
+             The timestamp of the creation of this file. If no time zone is given,
+             the time is UTC.
            </xs:documentation>
          </xs:annotation>
        </xs:element>
        <xs:element name="dateUpdated" type="xs:dateTime" minOccurs="0">
          <xs:annotation>
            <xs:documentation>
-             The timestamp of the last update of this file.
+             The timestamp of the last update of this file. If no time zone is
+             given, the time is UTC.
            </xs:documentation>
          </xs:annotation>
        </xs:element>

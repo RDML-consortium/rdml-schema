@@ -44,7 +44,8 @@ Changes on the RDML XML structures:
       in nanoliter (nl).
 
     endPtTable: New optional element
-      This element contains the filename string. See first section.
+      This element contains the filename string without the folder partitions.
+      See first section.
 
     data (partitionDataType): The element must occur 1 to unlimited times,
       one element for each target measured in the partitions.
@@ -75,7 +76,9 @@ Changes on the RDML XML structures:
       Undefined partitions - The number of undefined or not yet scored partitions.
 
     excl: New optional element
-      Excluded partitions - The number of excluded partitions.
+      Excluded partitions - The number of excluded partitions. Do not confuse
+      with excl in dataType: the reason to exclude the entire entry is stored
+      in excluded.
 
     conc: New optional element
       Concentration - The concentration in copies per microliter reaction mix.
@@ -87,16 +90,20 @@ Changes on the RDML XML structures:
       Amplification efficiency method as free text.
 
     N0: New optional element
-      Pronounced N-zero. Target quantity or starting concentration per
-      reaction, expressed in calculated arbitrary fluorescence units.
+      Pronounced N-zero. Target starting concentration in the final reaction
+      mix, expressed in calculated arbitrary fluorescence units:
+      N0 = quantFluor / (ampEff ^ cq)
       Not Available: -1.0 or element absent
 
     ampEff: New optional element
-      Amplification efficiency should be given as the fold-increase of DNA per
-      cycle (the base of the exponential function), for example 1.95
-      for 95% efficiency.
-      If the element is absent or -1.0 (Not Available), the ideal
-      efficiency of 2.0 should be used for calculations.
+      The measured amplification efficiency should be given as the
+      fold-increase of DNA per cycle (the base of the exponential
+      function), for example 1.95 for 95% efficiency. Only measured
+      values may be stored here.
+      Not Available: -1.0 or element absent
+      If not available, the amplificationEfficiency of the target
+      should be used for calculations. If this is not available
+      either, the ideal efficiency of 2.0 should be used.
 
     ampEffSE: New optional element
       The standard error of the value provided in "ampEff" should be given.
@@ -120,9 +127,10 @@ Changes on the RDML XML structures:
       Not Available: -1.0, then corrN0 and corrCq are not available, too.
 
     corrCq: New optional element
-      Corrected quantification cycle - The corrected calculated fractional
-      PCR cycle used for downstream quantification.
-      Not Available: -1.0 or element absent
+      Corrected quantification cycle - The cq value corrected by corrF and
+      corrP: corrCq = cq - log(corrF / corrP) / log(ampEff)
+      Do not apply corrF or corrP to this value again.
+      Not Available: -1.0 or element absent, for example if corrF is 0.0
 
     meltTemp: New optional element
       The melting temperature in degrees Celsius of the amplified amplicon.
@@ -145,11 +153,11 @@ Changes on the RDML XML structures:
       The monitoring chemistry of this dye. The options are:
         - non-saturating DNA binding dye (SYBR Green I)
         - saturating DNA binding dye (Eva Green, LC Green Plus, BEBO, Syto9)
-        - hybridization probe (Molecular Beacon, Light-Up probes, BHQnova Probe)
-        - hydrolysis probe (TaqMan, NuPCR)
+        - hybridization probe (Molecular Beacon, Light-Up probes)
+        - hydrolysis probe (TaqMan, BHQnova Probe)
         - labelled forward primer (LUX primer)
         - labelled reverse primer (Scorpion probe, Sunrise probe, Amplifluor Universal detection system)
-        - DNA-zyme probe (QZyme probe)
+        - DNA-zyme probe (QZyme probe, NuPCR)
 
 - sampleType
 

@@ -29,16 +29,19 @@ be declared once as default namespace at the root element:
 The elements should be written without prefix. Software must also read
 files which use a prefix like rdml:.
 
-XML is used to be human readable. All id strings in the file should 
-be unique short names as provided by the user. Do not use random 
-generated strings as ids, as they should be displayed to the user for 
-example to identify different samples.
+XML is used to be human readable. All id strings in the file should
+be short names as provided by the user. An id must be unique among all
+elements of the same type, the id of a run within its experiment and
+the id of a react within its run. Do not use random generated strings
+as ids, as they should be displayed to the user for example to identify
+different samples.
 
 If several strings have to be combined, use a ";" semicolon as separator.
-This is required for example in the "excl" element in the "data" section 
-of the "react": The different reasons for exclusion have to be separated 
-by ";" semicolons. Do not set the value to "false" if it should be 
-included, just do not set this element.
+This is required for example in the "excl" element in the "data" section
+of the "react" (for digital PCR in the "excluded" element): The different
+reasons for exclusion have to be separated by ";" semicolons. Do not set
+the value to "false" if it should be included, just do not set this
+element.
 
 Digital PCR measures a high number of partitions. To not overload 
 the XML file with this data, separate table files are used that 
@@ -62,3 +65,20 @@ The first lines could look like:
 GAPDH\tGAPDH\tHBV\tHBV\n
 3412.32\tp\t121.89\tn\n
 239.23\tn\t3459.27\tp\n
+
+The table files must use UTF-8 without byte order mark (BOM) and \n as
+newline character. Cells must not be enclosed in quotation marks. Both
+columns of a target have the target id as header, which must not contain
+tabs or newlines. If a value is not available, the cell must be empty
+and the score "u".
+
+Each react must have its own table file, and every target of the table
+must have a data element in partitions. If the counts and the scores in
+the table differ, the counts in the XML file are decisive.
+
+The file names must be unique within the archive, independent of upper
+and lower case. If a run is copied to another RDML file, its table files
+must be copied too and renamed if the name is already in use. If a
+target id is changed, the header lines must be changed too. Table files
+which are no longer used should be removed, all other files of the
+archive must be kept.

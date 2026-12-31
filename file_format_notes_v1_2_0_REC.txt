@@ -26,10 +26,12 @@ be declared once as default namespace at the root element:
 The elements should be written without prefix. Software must also read
 files which use a prefix like rdml:.
 
-XML is used to be human readable. All id strings in the file should 
-be unique short names as provided by the user. Do not use random 
-generated strings as ids, as they should be displayed to the user for 
-example to identify different samples.
+XML is used to be human readable. All id strings in the file should
+be short names as provided by the user. An id must be unique among all
+elements of the same type, the id of a run within its experiment and
+the id of a react within its run. Do not use random generated strings
+as ids, as they should be displayed to the user for example to identify
+different samples.
 
 If several strings have to be combined, use a ";" semicolon as separator.
 This is required for example in the "excl" element in the "data" section 
